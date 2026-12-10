@@ -5,6 +5,21 @@
    Waktu memakai jam server Firebase, jadi mengubah jam HP tidak berpengaruh. */
 (function () {
   var C = window.LISENSI || {};
+  // Alamat boleh ditulis sebagai token (dibuat di Firebase Manager > Token sinkron > Token lisensi)
+  if (!C.url && C.token) {
+    try {
+      var t = String(C.token).replace(/\s+/g, '');
+      if (t.slice(0, 4) === 'CS1.') {
+        var s = t.slice(4).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+        var x = Array.from(atob(s), function (c) { return c.charCodeAt(0); }), ck = x.pop();
+        if (x.reduce(function (a, v) { return (a + v) & 255; }, 0) === ck) {
+          var k = new TextEncoder().encode('cici-snack-tok');
+          var o = JSON.parse(new TextDecoder().decode(new Uint8Array(x.map(function (v, i) { return v ^ k[i % k.length]; }))));
+          if (o && /^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(o.u)) C.url = o.u;
+        }
+      }
+    } catch (e) {}
+  }
   if (!C.url || !C.app) return;
   var KEY = 'lis_' + C.app, GRACE = 72 * 36e5, SV = { '.sv': 'timestamp' };
   var base = C.url.replace(/\/$/, '');
