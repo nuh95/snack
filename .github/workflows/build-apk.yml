@@ -34,6 +34,13 @@ jobs:
       - run: npx cap add android
       - name: Izin notifikasi Android
         run: sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Satu APK untuk HP dan tablet
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i -E 's/ android:screenOrientation="[^"]*"//' "$M"
+          grep -q "supports-screens" "$M" || sed -i 's#<application#<supports-screens android:smallScreens="true" android:normalScreens="true" android:largeScreens="true" android:xlargeScreens="true" android:anyDensity="true" />\n    <application#' "$M"
+          sed -i 's#<activity#<activity android:resizeableActivity="true"#' "$M"
+          grep -n "supports-screens\|screenOrientation\|resizeableActivity" "$M"
       - name: Izin Bluetooth dan plugin printer
         run: |
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
