@@ -17,6 +17,13 @@ Aplikasi Android untuk mencatat pesanan snack berbasis pre-order (tanpa stok bar
 
 Data tersimpan di HP. Untuk berbagi antar HP atau cadangan online, pakai **Sinkronisasi realtime**; tetap lakukan **Backup** secara rutin (Data > Pengaturan > Backup data).
 
+## Cetak langsung ke printer Bluetooth (58 mm)
+Di Preview nota, tombol **Cetak** langsung mengirim nota ke printer thermal Bluetooth 58 mm (32 karakter per baris, perintah ESC/POS). Nama usaha, alamat, dan no. telp di header dicetak rata tengah.
+1. Nyalakan printer, lalu pasangkan (pair) lewat Pengaturan Bluetooth HP (PIN biasanya 0000 atau 1234).
+2. Buka Preview nota > **Cetak**. Pertama kali, pilih printer dari daftar; pilihan diingat. Ganti lewat tombol **Ganti printer**.
+3. Izinkan "Perangkat sekitar" bila diminta (Android 12 ke atas).
+Hanya printer Bluetooth klasik (SPP) yang didukung, yaitu tipe umum 58 mm. Logo tidak dicetak di printer thermal. Kode native ada di folder `native/` dan dipasang otomatis oleh workflow GitHub saat build.
+
 ## Sinkronisasi realtime (Firebase)
 Perubahan di satu HP langsung muncul di HP lain dan di Cici Snack TV, tanpa tombol Sinkronkan. Memakai Firebase Realtime Database (paket gratis Spark cukup).
 1. Buka console.firebase.google.com, buat proyek, lalu **Build > Realtime Database > Create Database** (pilih lokasi Singapore, mulai dengan Locked mode).
@@ -41,8 +48,11 @@ Perubahan di satu HP langsung muncul di HP lain dan di Cici Snack TV, tanpa tomb
 5. Di HP lain, isi URL dan Kode ruang yang sama, lalu aktifkan.
 Kode ruang berfungsi seperti kata sandi: siapa pun yang tahu URL dan kodenya bisa membaca dan mengubah data, jadi jangan dibagikan. Bila berubah di dua HP sekaligus, perubahan terbaru yang dipakai. Tetap lakukan Backup rutin.
 
+## Kode Token (lisensi)
+Saat pertama kali dipasang, aplikasi menampilkan layar **Kode Token**. Tempel token lisensi dari admin (Firebase Manager > Token sinkron > Token lisensi). Bila token benar, aplikasi tersimpan di perangkat dan langsung berjalan; berikutnya layar ini tidak muncul lagi. Token salah ditolak dengan pesan. Di layar "Aplikasi terkunci" ada tautan **Ganti Kode Token** untuk memasukkan ulang.
+
 ## Update aplikasi
-Di Pengaturan > Update aplikasi, isi repo (`pemilik/nama`, harus publik) lalu **Cek update**. Aplikasi membandingkan versi terpasang dengan rilis terbaru di halaman Releases dan menyediakan tautan unduh APK. Backup dulu, lalu buka APK untuk memasang di atas versi lama (keystore harus sama).
+Di Pengaturan > Update aplikasi, tekan **Cek update** (repo `nuh95/snack`, harus publik, sudah tertanam di aplikasi dan tidak ditampilkan). Aplikasi membandingkan versi terpasang dengan rilis terbaru di halaman Releases dan menyediakan tautan unduh APK. Backup dulu, lalu buka APK untuk memasang di atas versi lama (keystore harus sama).
 
 ## Membuat APK di GitHub
 1. Buat repository baru, unggah seluruh isi folder ini (termasuk `.github`).
