@@ -51,6 +51,12 @@ jobs:
       - run: npx cap add android
       - name: Izin notifikasi Android
         run: sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Izin Bluetooth dan plugin printer
+        run: |
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          D=android/app/src/main/java/com/snack/pesanan
+          test -d "$D" || { echo "::error::Folder $D tidak ditemukan"; exit 1; }
+          cp native/BtPrinterPlugin.java native/MainActivity.java "$D/"
       - name: Ikon dan splash screen
         continue-on-error: true
         run: npx capacitor-assets generate --android
