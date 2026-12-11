@@ -5,22 +5,54 @@
    Waktu memakai jam server Firebase, jadi mengubah jam HP tidak berpengaruh. */
 (function () {
   var C = window.LISENSI || {};
-  // Alamat boleh ditulis sebagai token (dibuat di Firebase Manager > Token sinkron > Token lisensi)
-  if (!C.url && C.token) {
+  // Alamat database berasal dari Kode Token (dibuat di Firebase Manager > Token sinkron > Token lisensi).
+  // Token boleh ditulis di window.LISENSI.token, atau diisi pengguna saat pertama kali aplikasi dibuka.
+  function dec(tok) {
     try {
-      var t = String(C.token).replace(/\s+/g, '');
-      if (t.slice(0, 4) === 'CS1.') {
-        var s = t.slice(4).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
-        var x = Array.from(atob(s), function (c) { return c.charCodeAt(0); }), ck = x.pop();
-        if (x.reduce(function (a, v) { return (a + v) & 255; }, 0) === ck) {
-          var k = new TextEncoder().encode('cici-snack-tok');
-          var o = JSON.parse(new TextDecoder().decode(new Uint8Array(x.map(function (v, i) { return v ^ k[i % k.length]; }))));
-          if (o && /^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(o.u)) C.url = o.u;
-        }
-      }
-    } catch (e) {}
+      var t = String(tok || '').replace(/\s+/g, '');
+      if (t.slice(0, 4) !== 'CS1.') return null;
+      var s = t.slice(4).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+      var x = Array.from(atob(s), function (c) { return c.charCodeAt(0); }), ck = x.pop();
+      if (x.reduce(function (a, v) { return (a + v) & 255; }, 0) !== ck) return null;
+      var k = new TextEncoder().encode('cici-snack-tok');
+      var o = JSON.parse(new TextDecoder().decode(new Uint8Array(x.map(function (v, i) { return v ^ k[i % k.length]; }))));
+      return o && /^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(o.u) ? o.u : null;
+    } catch (e) { return null; }
   }
-  if (!C.url || !C.app) return;
+  if (!C.app) return;
+  var TK = 'lis_' + C.app + '_tok';
+  if (!C.url) {
+    var saved = ''; try { saved = localStorage.getItem(TK) || ''; } catch (e) {}
+    C.url = dec(saved) || dec(C.token) || '';
+  }
+  if (!C.url) { askToken(); return; }
+  start();
+
+  // Layar Kode Token: tampil saat pertama kali aplikasi dibuka (belum ada token tersimpan).
+  function askToken() {
+    var w = document.createElement('div');
+    w.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#f4f6f3;color:#222;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px system-ui,sans-serif';
+    w.innerHTML = '<div style="width:100%;max-width:340px"><div style="font-size:44px">🔑</div>' +
+      '<h2 style="margin:8px 0">Kode Token</h2>' +
+      '<p style="font-size:14px;color:#555;margin:0 0 14px">Tempel Kode Token dari admin untuk mulai memakai ' + (C.name || C.app) + '.</p>' +
+      '<textarea id="lis-tk" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="CS1...." style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:8px;font:13px monospace;resize:none"></textarea>' +
+      '<div id="lis-er" style="min-height:20px;margin:6px 0;font-size:13px;color:#b4381a"></div>' +
+      '<button id="lis-ok" style="width:100%;padding:12px;border:0;border-radius:8px;background:#2e7d32;color:#fff;font-size:16px">Lanjutkan</button></div>';
+    document.documentElement.appendChild(w);
+    var ta = document.getElementById('lis-tk'), er = document.getElementById('lis-er');
+    function go() {
+      var v = ta.value.replace(/\s+/g, '');
+      if (!v) { er.textContent = 'Tempel Kode Token dulu.'; return; }
+      var u = dec(v);
+      if (!u) { er.textContent = 'Kode Token tidak valid. Periksa lalu coba lagi.'; return; }
+      try { localStorage.setItem(TK, v); } catch (e) {}
+      C.url = u; w.remove(); start();
+    }
+    document.getElementById('lis-ok').onclick = go;
+    ta.oninput = function () { er.textContent = ''; };
+  }
+
+  function start() {
   var KEY = 'lis_' + C.app, GRACE = 72 * 36e5, SV = { '.sv': 'timestamp' };
   var base = C.url.replace(/\/$/, '');
   function rid() {
@@ -94,11 +126,13 @@
     ov.innerHTML = '<div style="max-width:320px"><div style="font-size:44px">🔒</div><h2 style="margin:8px 0">' +
       (res ? (res.offline ? 'Perlu koneksi' : 'Aplikasi terkunci') : 'Memeriksa lisensi...') + '</h2><p>' + (res ? res.why : '') +
       '</p>' + (res && !res.offline ? '<p style="font-size:13px;color:#666">Kirim ID perangkat ini ke admin:<br><b style="font-size:15px;user-select:all">' + id + '</b></p>' : '') +
-      (res ? '<button id="lisc" style="margin-top:12px;padding:10px 20px;border:0;border-radius:8px;background:#2e7d32;color:#fff;font-size:15px">Periksa lagi</button>' : '') + '</div>';
+      (res ? '<button id="lisc" style="margin-top:12px;padding:10px 20px;border:0;border-radius:8px;background:#2e7d32;color:#fff;font-size:15px">Periksa lagi</button>' : '') + (res ? '<p style="margin-top:16px"><a id="lisg" style="font-size:13px;color:#666;text-decoration:underline">Ganti Kode Token</a></p>' : '') + '</div>';
     var b = document.getElementById('lisc'); if (b) b.onclick = run;
+    var g = document.getElementById('lisg'); if (g) g.onclick = function () { try { localStorage.removeItem(TK); } catch (e) {} location.reload(); };
   }
   function run() { if (!cache.ok) ui(null); check().then(ui); }
   run();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) run(); });
   setInterval(run, 10 * 60 * 1000);
+  }
 })();
