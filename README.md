@@ -24,6 +24,9 @@ Di Preview nota, tombol **Cetak** langsung mengirim nota ke printer thermal Blue
 3. Izinkan "Perangkat sekitar" bila diminta (Android 12 ke atas).
 Hanya printer Bluetooth klasik (SPP) yang didukung, yaitu tipe umum 58 mm. Logo tidak dicetak di printer thermal. Kode native ada di folder `native/` dan dipasang otomatis oleh workflow GitHub saat build.
 
+## Satu APK untuk HP dan tablet
+Satu file APK yang sama bisa dipasang di HP dan tablet Android. Tampilan menyesuaikan lebar layar: di HP satu kolom dengan menu bawah, di tablet (lebar 768 px ke atas) konten lebih lebar, daftar pesanan dua kolom, kartu ringkasan empat kolom, dan form muncul sebagai jendela di tengah. Layar bisa diputar (potret atau lanskap) tanpa memuat ulang aplikasi. Workflow memastikan manifest tidak mengunci orientasi dan mengizinkan semua ukuran layar.
+
 ## Sinkronisasi realtime (Firebase)
 Perubahan di satu HP langsung muncul di HP lain dan di Cici Snack TV, tanpa tombol Sinkronkan. Memakai Firebase Realtime Database (paket gratis Spark cukup).
 1. Buka console.firebase.google.com, buat proyek, lalu **Build > Realtime Database > Create Database** (pilih lokasi Singapore, mulai dengan Locked mode).
